@@ -1,0 +1,17 @@
+package com.bank.eip.domain.audit;
+
+public enum AuditEventType {
+    LOGIN,
+    LOGOUT,
+    AUTHENTICATION_FAILED,
+    SESSION_EXPIRED_ACCESS,
+    SEARCH,
+    TODO_VIEW,
+    ANNOUNCEMENT_PUBLISH,
+    JUMP_TO_SYSTEM,
+    SYSTEM,
+    ANNOUNCEMENT_ACCESS,
+    SEARCH_EXECUTE,
+    ANNOUNCEMENT_STATE_CHANGE,
+    ACCESS_DENIED
+}

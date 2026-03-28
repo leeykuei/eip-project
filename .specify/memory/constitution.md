@@ -1,50 +1,46 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# EIP Project Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Security and Audit First
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All features that touch identity, authorization, session, announcement workflow, search, or cross-system navigation MUST produce auditable events with actor, timestamp, action, and result. Security controls are mandatory requirements, not optional polish items.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Contract-First Integration
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+External and frontend/backend interfaces MUST be defined in versioned contracts before implementation completion. Any contract change MUST be reflected in design artifacts and task plans before code merge.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Role-Explicit Behavior
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Business behavior MUST be role-explicit. Visibility and permitted operations for employee, supervisor, announcement manager, audit/security staff, and system administrator MUST be traceable from spec to plan to tasks.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Degraded-But-Usable Availability
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+When an upstream source is unavailable, the portal MUST remain usable with clearly marked stale data and last successful sync time. A single upstream failure MUST NOT make the portal home unusable.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. SQL Server Compatibility Baseline
+
+Development (MS SQL Express) and production (MS SQL Server) MUST share a single migration baseline. Schema and migration choices MUST avoid environment-specific drift unless explicitly documented with fallback behavior.
+
+## Quality Gates
+
+- Every user story MUST include at least one explicit independent validation task.
+- Performance and reliability success criteria in spec MUST map to measurable validation tasks.
+- Authentication and idle timeout rules MUST be validated for success and failure paths.
+- Security incident categories and retrieval path MUST be testable through API contracts and tasks.
+
+## Delivery Workflow
+
+- Apply incremental delivery in priority order unless documented dependency requires otherwise.
+- Preserve traceability from FR items to implementation tasks.
+- Keep terminology aligned across spec, data model, contracts, and tasks.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes conflicting planning conventions. Amendments require:
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+1. Documented change rationale.
+2. Update to impacted templates or artifacts.
+3. Re-check of active feature plans against updated principles.
+
+**Version**: 1.0.0 | **Ratified**: 2026-03-26 | **Last Amended**: 2026-03-26

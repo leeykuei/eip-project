@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:sqlserver://localhost:1455;databaseName=eip_portal_dev;encrypt=false;trustServerCertificate=true}
+    username: ${DB_USERNAME:eipportal}
+    password: ${DB_PASSWORD:eipportal}
+  flyway:
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.bank.eip: DEBUG
