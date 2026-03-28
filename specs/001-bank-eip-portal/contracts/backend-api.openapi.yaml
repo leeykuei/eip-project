@@ -1,0 +1,547 @@
+openapi: 3.0.3
+info:
+  title: Bank EIP Backend API
+  version: 0.1.0
+  description: Internal API contract for the employee EIP portal.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/session/me:
+    get:
+      summary: Get current signed-in employee context
+      responses:
+        '200':
+          description: Current user context
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionContextResponse'
+  /api/v1/session/logout:
+    post:
+      summary: End current session and record logout event
+      responses:
+        '204':
+          description: Logout event recorded and session ended
+        '401':
+          description: User is not authenticated
+        '403':
+          description: User is authenticated but not allowed to logout endpoint
+  /api/v1/dashboard:
+    get:
+      summary: Get dashboard data for current employee
+      responses:
+        '200':
+          description: Dashboard payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+  /api/v1/dashboard/config:
+    get:
+      summary: Get dashboard personalization config for current employee
+      responses:
+        '200':
+          description: Dashboard personalization config
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardConfigResponse'
+    put:
+      summary: Update dashboard personalization config for current employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDashboardConfigRequest'
+      responses:
+        '200':
+          description: Updated dashboard personalization config
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardConfigResponse'
+  /api/v1/dashboard/quick-links/{quickLinkId}/jump:
+    post:
+      summary: Resolve quick-link target URL and log jump event
+      parameters:
+        - in: path
+          name: quickLinkId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Quick-link jump target resolved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JumpTargetResponse'
+        '403':
+          description: User does not have permission for this quick-link
+        '422':
+          description: Quick-link not found
+  /api/v1/todos:
+    get:
+      summary: Get aggregated todo items for current employee
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [OPEN, IN_PROGRESS, COMPLETED]
+      responses:
+        '200':
+          description: Aggregated todo list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoListResponse'
+  /api/v1/todos/{todoId}/jump:
+    post:
+      summary: Resolve todo target URL and log cross-system jump event
+      parameters:
+        - in: path
+          name: todoId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Jump target resolved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JumpTargetResponse'
+        '403':
+          description: User does not have permission to jump this todo
+        '422':
+          description: Todo not found or unavailable
+  /api/v1/announcements:
+    get:
+      summary: Get visible announcements for current employee
+      parameters:
+        - in: query
+          name: state
+          schema:
+            type: string
+            enum: [DRAFT, UNDER_REVIEW, APPROVED, PUBLISHED, WITHDRAWN]
+      responses:
+        '200':
+          description: Announcement list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementListResponse'
+    post:
+      summary: Create announcement draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAnnouncementRequest'
+      responses:
+        '201':
+          description: Draft created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+  /api/v1/announcements/{announcementId}:
+    get:
+      summary: Get announcement detail by ID
+      parameters:
+        - in: path
+          name: announcementId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Announcement detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+        '403':
+          description: Access denied to non-published announcement for unauthorized role
+        '422':
+          description: Announcement not found
+  /api/v1/announcements/{announcementId}/review:
+    post:
+      summary: Move announcement to review state
+      parameters:
+        - in: path
+          name: announcementId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Announcement moved to review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+  /api/v1/announcements/{announcementId}/approve:
+    post:
+      summary: Approve announcement
+      parameters:
+        - in: path
+          name: announcementId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Announcement approved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+  /api/v1/announcements/{announcementId}/publish:
+    post:
+      summary: Publish approved announcement
+      parameters:
+        - in: path
+          name: announcementId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Announcement published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+  /api/v1/announcements/{announcementId}/withdraw:
+    post:
+      summary: Withdraw published announcement
+      parameters:
+        - in: path
+          name: announcementId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Announcement withdrawn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+  /api/v1/search:
+    get:
+      summary: Search documents, contacts, and announcements
+      parameters:
+        - in: query
+          name: keyword
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: sourceType
+          schema:
+            type: string
+            enum: [DOCUMENT, CONTACT, ANNOUNCEMENT]
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+  /api/v1/audit/events:
+    get:
+      summary: Query audit events for authorized audit users
+      parameters:
+        - in: query
+          name: employeeId
+          schema:
+            type: string
+        - in: query
+          name: eventType
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            type: string
+            enum: [SECURITY, OPERATIONAL]
+        - in: query
+          name: from
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: to
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventListResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    SessionContextResponse:
+      type: object
+      required: [employeeId, displayName, roles, idleTimeoutMinutes]
+      properties:
+        employeeId:
+          type: string
+        displayName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        idleTimeoutMinutes:
+          type: integer
+          example: 30
+    DashboardResponse:
+      type: object
+      required: [modules, quickLinks]
+      properties:
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardModule'
+        quickLinks:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickLink'
+    DashboardModule:
+      type: object
+      required: [moduleCode, order]
+      properties:
+        moduleCode:
+          type: string
+        order:
+          type: integer
+    DashboardConfigResponse:
+      type: object
+      required: [rolePresetCode, moduleOrder, quickLinkOrder, updatedAt]
+      properties:
+        rolePresetCode:
+          type: string
+        moduleOrder:
+          type: array
+          items:
+            type: string
+        quickLinkOrder:
+          type: array
+          items:
+            type: string
+        updatedAt:
+          type: string
+          format: date-time
+    UpdateDashboardConfigRequest:
+      type: object
+      required: [moduleOrder, quickLinkOrder]
+      properties:
+        moduleOrder:
+          type: array
+          items:
+            type: string
+        quickLinkOrder:
+          type: array
+          items:
+            type: string
+    QuickLink:
+      type: object
+      required: [quickLinkId, name, targetUrl, order]
+      properties:
+        quickLinkId:
+          type: string
+        name:
+          type: string
+        targetUrl:
+          type: string
+        order:
+          type: integer
+    JumpTargetResponse:
+      type: object
+      required: [targetUrl]
+      properties:
+        targetUrl:
+          type: string
+    TodoListResponse:
+      type: object
+      required: [items, syncStatuses]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodoItem'
+        syncStatuses:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncStatus'
+    TodoItem:
+      type: object
+      required: [todoId, sourceSystem, title, status, sourceUpdatedAt, navigationUrl]
+      properties:
+        todoId:
+          type: string
+        sourceSystem:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        sourceUpdatedAt:
+          type: string
+          format: date-time
+        dueAt:
+          type: string
+          format: date-time
+          nullable: true
+        navigationUrl:
+          type: string
+    SyncStatus:
+      type: object
+      required: [sourceSystem, state, lastSuccessAt]
+      properties:
+        sourceSystem:
+          type: string
+        state:
+          type: string
+          enum: [FRESH, STALE, ERROR]
+        lastSuccessAt:
+          type: string
+          format: date-time
+        lastAttemptAt:
+          type: string
+          format: date-time
+          nullable: true
+        message:
+          type: string
+    AnnouncementListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnouncementSummary'
+    AnnouncementSummary:
+      type: object
+      required: [announcementId, title, workflowState, effectiveFrom, effectiveTo]
+      properties:
+        announcementId:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        workflowState:
+          type: string
+          enum: [DRAFT, UNDER_REVIEW, APPROVED, PUBLISHED, WITHDRAWN]
+        effectiveFrom:
+          type: string
+          format: date-time
+        effectiveTo:
+          type: string
+          format: date-time
+    AnnouncementDetail:
+      allOf:
+        - $ref: '#/components/schemas/AnnouncementSummary'
+        - type: object
+          properties:
+            content:
+              type: string
+            targetAudience:
+              type: string
+    CreateAnnouncementRequest:
+      type: object
+      required: [title, summary, content, effectiveFrom, effectiveTo, targetAudience]
+      properties:
+        title:
+          type: string
+        summary:
+          type: string
+        content:
+          type: string
+        effectiveFrom:
+          type: string
+          format: date-time
+        effectiveTo:
+          type: string
+          format: date-time
+        targetAudience:
+          type: string
+    SearchResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+    SearchResult:
+      type: object
+      required: [resultId, sourceType, title, visibilityState]
+      properties:
+        resultId:
+          type: string
+        sourceType:
+          type: string
+          enum: [DOCUMENT, CONTACT, ANNOUNCEMENT]
+        sourceSystem:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        visibilityState:
+          type: string
+          enum: [VISIBLE, RESTRICTED]
+        targetUrl:
+          type: string
+    AuditEventListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+    AuditEvent:
+      type: object
+      required: [auditEventId, eventType, employeeId, occurredAt, result]
+      properties:
+        auditEventId:
+          type: integer
+          format: int64
+        eventType:
+          type: string
+        category:
+          type: string
+          enum: [SECURITY, OPERATIONAL]
+        employeeId:
+          type: string
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+        result:
+          type: string
+          enum: [SUCCESS, DENIED, ERROR]
+        occurredAt:
+          type: string
+          format: date-time
